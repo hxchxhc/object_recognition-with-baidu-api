@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>识别万物</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .upload-section {
+            margin-bottom: 20px;
+        }
+        .file-input {
+            margin: 10px 0;
+        }
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background-color: #45a049;
+        }
+        .result-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+        .result-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .result-content {
+            white-space: pre-wrap;
+            font-family: monospace;
+            background-color: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .image-preview {
+            margin-top: 10px;
+            max-width: 100%;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>识别万物</h1>
+    <div class="container">
+        <div class="upload-section">
+            <h3>上传图片</h3>
+            <form id="upload-form">
+                <input type="file" name="image" class="file-input" accept="image/*" required>
+                <br>
+                <button type="submit" class="btn">开始识别</button>
+            </form>
+        </div>
+        <div class="result-section">
+            <div class="result-title">识别结果</div>
+            <div id="result" class="result-content">请上传图片进行识别</div>
+        </div>
+        <div id="image-preview-container" style="display: none;">
+            <h3>图片预览</h3>
+            <img id="image-preview" class="image-preview" src="" alt="预览图片">
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('upload-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            // 显示图片预览
+            const file = formData.get('image');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('image-preview').src = e.target.result;
+                    document.getElementById('image-preview-container').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // 发送请求到后端
+            fetch('/recognize', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(data => {
+                // 美化JSON格式
+                try {
+                    const parsedData = JSON.parse(data);
+                    data = JSON.stringify(parsedData, null, 2);
+                } catch (e) {
+                    // 非JSON响应保持原样
+                }
+                document.getElementById('result').textContent = data;
+            })
+            .catch(error => {
+                document.getElementById('result').textContent = '识别失败: ' + error.message;
+            });
+        });
+    </script>
+</body>
+</html>
